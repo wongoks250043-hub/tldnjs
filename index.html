@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>안산 주차 다온 - AI 기반 원곡동 주차 공유 플랫폼</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for beautiful modern icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for beautiful interactive data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Noto Sans KR', 'Poppins', sans-serif;
+            background-color: #f8fafc;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #004d96 0%, #0072ff 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="gradient-bg text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
+                        <i class="fa-solid fa-square-parking text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold text-slate-800 tracking-tight" id="nav-title">안산 주차 다온</span>
+                        <span class="hidden sm:inline-block ml-2 px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full">AI Pilot App</span>
+                    </div>
+                </div>
+                <!-- Multilingual Language Selector -->
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-language text-slate-400 text-lg"></i>
+                    <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2 font-medium cursor-pointer transition">
+                        <option value="ko">한국어 (KO)</option>
+                        <option value="en">English (EN)</option>
+                        <option value="zh">中文 (ZH)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO HEADER SECTION -->
+    <header class="gradient-bg text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <!-- Abstract shape backgrounds for premium layout design -->
+        <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-900/20 rounded-full blur-2xl"></div>
+        
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="md:w-2/3">
+                <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-100 mb-2" id="hero-badge">2026 안산 스마트시티 문제 해결 프로젝트</p>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight mb-4" id="hero-title">
+                    AI와 데이터로 그리는<br>원곡동 주차 공유의 기적
+                </h1>
+                <p class="text-sm sm:text-base md:text-lg text-blue-50/90 leading-relaxed max-w-xl" id="hero-desc">
+                    주차 공간 불균형 공공데이터를 기반으로 이웃 간 남는 주차 면을 스마트하게 실시간 공유하고, 안산화폐 다온 적립까지 원스톱으로 지원합니다.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- LEFT COLUMN: REAL DATA CHART (2차시 1단계 시각화 데이터 매핑) -->
+        <section class="lg:col-span-2 space-y-8">
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg text-sm"><i class="fa-solid fa-chart-bar"></i></span>
+                            <h2 class="text-lg font-bold text-slate-800" id="chart-card-title">안산시 권역별 공영주차장 실태</h2>
+                        </div>
+                        <p class="text-xs text-slate-500" id="chart-card-desc">실제 공공데이터 분석 결과: 구도심과 주거밀집지 주차 인프라의 심각한 편차</p>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 bg-rose-50 text-rose-600 rounded-full self-start sm:self-center" id="chart-badge">원곡동 인근 턱없이 부족</span>
+                </div>
+                
+                <!-- Chart.js Container -->
+                <div class="relative h-64 sm:h-80 w-full flex items-center justify-center">
+                    <canvas id="parkingChart"></canvas>
+                </div>
+                <div class="mt-4 p-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>
+                        <strong id="chart-insight-label">데이터 인사이트:</strong> 
+                        <span id="chart-insight-text">상업 지구가 발달한 고잔동(893면) 대비, 서민 및 다문화 주거 밀집 지역인 월피동(32면), 초지동(29면) 등 구도심 권역은 공영주차 인프라가 극도로 열악하여 불법주정차 단속 건수가 연중 집중되고 있습니다.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- SPACE SHARING REGISTRY FORM -->
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100">
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-sm"><i class="fa-solid fa-house-medical-flag"></i></span>
+                    <h2 class="text-lg font-bold text-slate-800" id="form-card-title">내 주차 공간 이웃과 공유하기</h2>
+                </div>
+                
+                <form id="shareForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" id="lbl-name">공유자 성명 (또는 상호)</label>
+                            <input required type="text" id="share-name" placeholder="홍길동" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" id="lbl-phone">연락처</label>
+                            <input required type="tel" id="share-phone" placeholder="010-XXXX-XXXX" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" id="lbl-address">공유할 주차장 상세 주소 (원곡동 일대)</label>
+                        <input required type="text" id="share-address" placeholder="경기도 안산시 단원구 원곡동 부부로 XXX" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" id="lbl-time">공유 가능 시간대</label>
+                            <select id="share-time" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm">
+                                <option value="day" id="opt-day">주간 공유 (09:00 ~ 18:00)</option>
+                                <option value="night" id="opt-night">야간 공유 (19:00 ~ 익일 08:00)</option>
+                                <option value="all" id="opt-all">24시간 상시 공유</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" id="lbl-type">주차장 형태</label>
+                            <select id="share-type" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm">
+                                <option value="villa" id="opt-villa">다세대/빌라 개인주차장</option>
+                                <option value="church" id="opt-church">종교시설/교회 부설주차장</option>
+                                <option value="store" id="opt-store">상가 건물 유휴 부지</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full gradient-bg hover:opacity-95 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer mt-2 text-sm sm:text-base">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="btn-submit">공유 공간 등록하고 포인트 받기</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: AI PREDICTION SIMULATOR & USER STATUS -->
+        <section class="space-y-8">
+            <!-- AI PREDICTION CARD -->
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="p-1.5 bg-violet-50 text-violet-600 rounded-lg text-sm"><i class="fa-solid fa-brain"></i></span>
+                            <h2 class="text-lg font-bold text-slate-800" id="ai-card-title">AI 주차 예측 로봇</h2>
+                        </div>
+                        <span class="px-2 py-0.5 text-[10px] font-bold bg-violet-100 text-violet-700 rounded-md uppercase tracking-wider">Gemini Predictor</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-6" id="ai-card-desc">원곡동 요일별/시간별 과거 불법주정차 단속 및 공영 통계를 학습한 AI의 주차 예측 시뮬레이터입니다.</p>
+                    
+                    <!-- Prediction Inputs -->
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5" id="lbl-select-day">희망 주차 요일</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="setSimDay('weekday')" id="btn-weekday" class="py-2 px-3 text-xs font-bold rounded-xl border border-blue-500 bg-blue-50 text-blue-700 transition cursor-pointer">평일 (월~금)</button>
+                                <button type="button" onclick="setSimDay('weekend')" id="btn-weekend" class="py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer">주말 (토/일)</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5" id="lbl-select-time">진입 예정 시간</label>
+                            <div class="flex items-center gap-2">
+                                <input type="range" id="sim-hour" min="0" max="23" value="14" oninput="updateHourValue(this.value)" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                <span class="text-sm font-bold text-slate-800 w-12 text-center" id="hour-val">14시</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Output -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100 text-center space-y-4">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block" id="lbl-ai-result">AI 예측 결과</span>
+                    
+                    <!-- Circular Visual Score -->
+                    <div class="relative w-32 h-32 mx-auto flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle cx="64" cy="64" r="50" stroke="#e2e8f0" stroke-width="10" fill="transparent" />
+                            <circle cx="64" cy="64" r="50" id="ai-circle" stroke="#059669" stroke-width="10" stroke-dasharray="314.15" stroke-dashoffset="125.6" stroke-linecap="round" fill="transparent" class="transition-all duration-500" />
+                        </svg>
+                        <div class="absolute text-center">
+                            <span class="text-3xl font-black text-slate-800" id="ai-percent">60%</span>
+                            <span class="block text-[10px] font-semibold text-slate-400" id="ai-status">원활</span>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-600 font-medium leading-relaxed px-2" id="ai-tip-box">
+                        <i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i>
+                        <span id="ai-tip">평일 주간 원곡동은 거주용 주차가 빠져나가 공유 자리가 비교적 여유롭습니다. 인근 공영 부설 주차장을 우선 확보하세요.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- REWARDS MY PAGE (다온 포인트 대시보드) -->
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="p-1.5 bg-amber-50 text-amber-600 rounded-lg text-sm"><i class="fa-solid fa-wallet"></i></span>
+                        <h2 class="text-lg font-bold text-slate-800" id="reward-card-title">나의 상생 포인트</h2>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700 rounded-md" id="reward-coin">다온화폐 연동</span>
+                </div>
+                
+                <div class="flex items-center justify-between bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl p-5 mb-4">
+                    <div>
+                        <span class="text-xs text-slate-400 block" id="lbl-balance">보유 잔액</span>
+                        <span class="text-2xl font-black tracking-tight"><span id="user-points">2,500</span> P</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-amber-400 text-xl border border-white/10">
+                        🔑
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 space-y-2">
+                    <div class="flex justify-between">
+                        <span id="pt-detail-1">공유 공간 1회 기여</span>
+                        <span class="font-semibold text-emerald-600">+ 500 P</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span id="pt-detail-2">안산시 로컬 다온 가맹점 환전 환율</span>
+                        <span class="font-semibold text-slate-700">1P = 1원</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-6 text-center text-xs text-slate-400 mt-12">
+        <p>© 2026 안산고등학교 정보 교과 연계 프로젝트. All Rights Reserved.</p>
+        <p class="mt-1" id="footer-team">바이브 코딩 & AI 리터러시 7조</p>
+    </footer>
+
+    <!-- TOAST NOTIFICATION FOR USER FEEDBACK (Native alert() 완전 방지용) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-3 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-emerald-400"></i>
+        <span id="toast-msg" class="text-sm font-medium">성공적으로 등록되었습니다!</span>
+    </div>
+
+    <script>
+        // Data sources from classroom exploration (안산 8,9권역 공영주차장 실태)
+        const parkingStats = {
+            labels: ['고잔동', '선부동', '성포동', '월피동', '초지동'],
+            spaces: [893, 272, 122, 32, 29]
+        };
+
+        let activeChart;
+
+        // Start Chart.js rendering on window load
+        window.onload = function() {
+            renderChart();
+            runSimulation();
+        };
+
+        // Render the comparative bar chart
+        function renderChart() {
+            const ctx = document.getElementById('parkingChart').getContext('2d');
+            activeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: parkingStats.labels,
+                    datasets: [{
+                        label: '공영주차장 확보 수량 (면)',
+                        data: parkingStats.spaces,
+                        backgroundColor: [
+                            'rgba(0, 77, 150, 0.85)',
+                            'rgba(0, 114, 255, 0.7)',
+                            'rgba(0, 114, 255, 0.5)',
+                            'rgba(239, 68, 68, 0.8)', // Highlight extreme scarcity
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        borderRadius: 8,
+                        borderWidth: 0,
+                        barThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#f1f5f9'
+                            },
+                            ticks: {
+                                color: '#64748b',
+                                font: {
+                                    family: 'Noto Sans KR'
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#334155',
+                                font: {
+                                    family: 'Noto Sans KR',
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // AI PREDICTOR ALGORITHM LOGIC (Mock logic matching typical Wongok-dong parameters)
+        let selectedDay = 'weekday'; // Default selected day
+
+        function setSimDay(day) {
+            selectedDay = day;
+            const btnWeekday = document.getElementById('btn-weekday');
+            const btnWeekend = document.getElementById('btn-weekend');
+
+            if (day === 'weekday') {
+                btnWeekday.className = "py-2 px-3 text-xs font-bold rounded-xl border border-blue-500 bg-blue-50 text-blue-700 transition cursor-pointer";
+                btnWeekend.className = "py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer";
+            } else {
+                btnWeekday.className = "py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer";
+                btnWeekend.className = "py-2 px-3 text-xs font-bold rounded-xl border border-blue-500 bg-blue-50 text-blue-700 transition cursor-pointer";
+            }
+            runSimulation();
+        }
+
+        function updateHourValue(val) {
+            document.getElementById('hour-val').innerText = val + "시";
+            runSimulation();
+        }
+
+        function runSimulation() {
+            const hour = parseInt(document.getElementById('sim-hour').value);
+            let successRate = 50;
+
+            // Simple heuristic mapping to demonstrate AI prediction patterns
+            if (selectedDay === 'weekday') {
+                if (hour >= 8 && hour <= 17) {
+                    successRate = 80 - (hour % 3) * 5; // Day of work - high vacancy
+                } else {
+                    successRate = 35 - ((hour - 17) % 4) * 4; // Evening - workers back home
+                }
+            } else { // Weekend
+                if (hour >= 11 && hour <= 21) {
+                    successRate = 20 - (hour % 2) * 5; // Weekend shopping congestion
+                } else {
+                    successRate = 45;
+                }
+            }
+
+            // Ensure limits
+            successRate = Math.max(5, Math.min(95, successRate));
+
+            // Update UI elements
+            document.getElementById('ai-percent').innerText = successRate + "%";
+            
+            // Adjust circular SVG dashoffset (circumference is 2 * PI * r = 2 * 3.1415 * 50 = 314.15)
+            const circle = document.getElementById('ai-circle');
+            const dashoffset = 314.15 - (314.15 * successRate) / 100;
+            circle.style.strokeDashoffset = dashoffset;
+
+            // Set color state & status text depending on success rate
+            const statusText = document.getElementById('ai-status');
+            const tipText = document.getElementById('ai-tip');
+
+            if (successRate >= 70) {
+                circle.setAttribute('stroke', '#059669'); // Green
+                statusText.innerText = currentLang === 'ko' ? "원활" : (currentLang === 'en' ? "Clear" : "畅通");
+                statusText.className = "block text-[10px] font-bold text-emerald-600";
+                tipText.innerText = getAiTipText('clear');
+            } else if (successRate >= 40) {
+                circle.setAttribute('stroke', '#d97706'); // Orange
+                statusText.innerText = currentLang === 'ko' ? "보통" : (currentLang === 'en' ? "Normal" : "普通");
+                statusText.className = "block text-[10px] font-bold text-amber-600";
+                tipText.innerText = getAiTipText('normal');
+            } else {
+                circle.setAttribute('stroke', '#dc2626'); // Red
+                statusText.innerText = currentLang === 'ko' ? "혼잡" : (currentLang === 'en' ? "Congested" : "拥堵");
+                statusText.className = "block text-[10px] font-bold text-rose-600";
+                tipText.innerText = getAiTipText('congested');
+            }
+        }
+
+        // Dynamic context-based advice generator
+        function getAiTipText(status) {
+            const tips = {
+                ko: {
+                    clear: "현재 시간대 원곡동 이면도로는 비교적 여유롭습니다. 셰어링 등록 주차면에 안정적으로 주차할 수 있습니다.",
+                    normal: "주차 자리가 많지 않습니다. 원곡동 주차타워 및 사각지대 부설 구역을 타깃으로 서행 진입을 추천합니다.",
+                    congested: "매우 혼잡합니다! 불법주정차 단속 상습 구역이므로, 대중교통을 타시거나 미리 셰어링 전용 주차 공간을 반드시 예약하세요."
+                },
+                en: {
+                    clear: "Wongok-dong residential streets are relatively clear now. Secure shared parking spots easily.",
+                    normal: "Limited spaces. We recommend targeting sub-parking lots near churches or local plazas.",
+                    congested: "Highly congested! Active enforcement area. Please pre-book a shared space or use public transit."
+                },
+                zh: {
+                    clear: "目前元谷洞胡同内的停车位比较充裕。您可以轻松找到共享的空余车位。",
+                    normal: "车位有限。建议您提前通过共享地图查找附近教会或小区的共享停车位。",
+                    congested: "非常拥堵！该时段是违章停车重点执法区，请务必提前预约车位或乘坐公交。"
+                }
+            };
+            return tips[currentLang][status];
+        }
+
+        // CUSTOM TOAST NOTIFICATION HANDLER (replaces native alert())
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-msg');
+
+            msg.innerText = message;
+            
+            if (type === 'success') {
+                icon.className = "fa-solid fa-circle-check text-emerald-400";
+            } else {
+                icon.className = "fa-solid fa-circle-info text-sky-400";
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // FORM SUBMIT HANDLER: Simulation of local state updates (Daon Rewards increments)
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            // Increment UI Points
+            const ptsEl = document.getElementById('user-points');
+            let currentPts = parseInt(ptsEl.innerText.replace(',', ''));
+            currentPts += 500;
+            ptsEl.innerText = currentPts.toLocaleString();
+
+            const registeredName = document.getElementById('share-name').value;
+            const message = currentLang === 'ko' 
+                ? `${registeredName}님의 공간 공유 완료! 안산화폐 다온 +500P 적립!` 
+                : (currentLang === 'en' 
+                    ? `Space Registered! +500P Daon points saved for ${registeredName}!` 
+                    : `注册成功！已向 ${registeredName} 发放500P大安货币！`);
+
+            showToast(message, 'success');
+
+            // Reset Form Fields
+            document.getElementById('shareForm').reset();
+        }
+
+        // LOCALIZATION SYSTEMS (Multi-language dictionary for multicultural community engagement)
+        let currentLang = 'ko';
+        const langData = {
+            ko: {
+                navTitle: "안산 주차 다온",
+                heroBadge: "2026 안산 스마트시티 문제 해결 프로젝트",
+                heroTitle: "AI와 데이터로 그리는<br>원곡동 주차 공유의 기적",
+                heroDesc: "주차 공간 불균형 공공데이터를 기반으로 이웃 간 남는 주차 면을 스마트하게 실시간 공유하고, 안산화폐 다온 적립까지 원스톱으로 지원합니다.",
+                chartCardTitle: "안산시 권역별 공영주차장 실태",
+                chartCardDesc: "실제 공공데이터 분석 결과: 구도심과 주거밀집지 주차 인프라의 심각한 편차",
+                chartBadge: "원곡동 인근 턱없이 부족",
+                chartInsightLabel: "데이터 인사이트:",
+                chartInsightText: "상업 지구가 발달한 고잔동(893면) 대비, 서민 및 다문화 주거 밀집 지역인 월피동(32면), 초지동(29면) 등 구도심 권역은 공영주차 인프라가 극도로 열악하여 불법주정차 단속 건수가 연중 집중되고 있습니다.",
+                formCardTitle: "내 주차 공간 이웃과 공유하기",
+                lblName: "공유자 성명 (또는 상호)",
+                lblPhone: "연락처",
+                lblAddress: "공유할 주차장 상세 주소 (원곡동 일대)",
+                lblTime: "공유 가능 시간대",
+                lblType: "주차장 형태",
+                optDay: "주간 공유 (09:00 ~ 18:00)",
+                optNight: "야간 공유 (19:00 ~ 익일 08:00)",
+                optAll: "24시간 상시 공유",
+                optVilla: "다세대/빌라 개인주차장",
+                optChurch: "종교시설/교회 부설주차장",
+                optStore: "상가 건물 유휴 부지",
+                btnSubmit: "공유 공간 등록하고 포인트 받기",
+                aiCardTitle: "AI 주차 예측 로봇",
+                aiCardDesc: "원곡동 요일별/시간별 과거 불법주정차 단속 및 공영 통계를 학습한 AI의 주차 예측 시뮬레이터입니다.",
+                lblSelectDay: "희망 주차 요일",
+                lblSelectTime: "진입 예정 시간",
+                lblAiResult: "AI 예측 결과",
+                rewardCardTitle: "나의 상생 포인트",
+                rewardCoin: "다온화폐 연동",
+                lblBalance: "보유 잔액",
+                ptDetail1: "공유 공간 1회 기여",
+                ptDetail2: "안산시 로컬 다온 가맹점 환전 환율",
+                footerTeam: "바이브 코딩 & AI 리터러시 7조"
+            },
+            en: {
+                navTitle: "Ansan Parking Daon",
+                heroBadge: "2026 Ansan Smart City Problem Solving Project",
+                heroTitle: "AI-Powered Parking Miracles<br>in Wongok-dong Streets",
+                heroDesc: "Smart real-time parking spot sharing based on official city-wide parking balance data. Share empty spaces to earn local 'Daon' currency rewards.",
+                chartCardTitle: "Ansan Public Parking Disparity",
+                chartCardDesc: "Public database analysis showing critical disparities in residential zones.",
+                chartBadge: "Critically Scarse in Old Residential Zones",
+                chartInsightLabel: "Data Insight:",
+                chartInsightText: "Compared to Commercial Gojan-dong (893 slots), old residential neighborhoods like Wolpi-dong (32 slots) and Choji-dong (29 slots) suffer critical lack of infrastructure, forcing frequent illegal parking tickets.",
+                formCardTitle: "Share My Empty Parking Spot",
+                lblName: "Owner Name / Company",
+                lblPhone: "Phone Number",
+                lblAddress: "Address of Parking Slot (Wongok-dong area)",
+                lblTime: "Sharable Timeframe",
+                lblType: "Property Style",
+                optDay: "Daytime Share (09:00 ~ 18:00)",
+                optNight: "Overnight Share (19:00 ~ Next 08:00)",
+                optAll: "24/7 Always Open",
+                optVilla: "Townhouse / Residential Driveway",
+                optChurch: "Church / Commercial Sub-lot",
+                optStore: "Retail Store Alley / Empty Space",
+                btnSubmit: "Register Spot & Claim Daon Points",
+                aiCardTitle: "AI Parking Predictor Bot",
+                aiCardDesc: "Trained on historical Wongok-dong illegal traffic records and public parking occupancy data.",
+                lblSelectDay: "Day to Visit",
+                lblSelectTime: "Planned Entrance Hour",
+                lblAiResult: "AI Predict Result",
+                rewardCardTitle: "My Shared Economy Point Balance",
+                rewardCoin: "Daon Local Wallet Link",
+                lblBalance: "Available Balance",
+                ptDetail1: "Points awarded per sharing action",
+                ptDetail2: "1 Point = 1 KRW locally at Ansan franchise stores",
+                footerTeam: "Vibe Coding & AI Literacy Team 7"
+            },
+            zh: {
+                navTitle: "安山共享车位 Daon",
+                heroBadge: "2026 安山智能城市社会问题解决项目",
+                heroTitle: "用AI与数据描绘的<br>元谷洞车位共享奇迹",
+                heroDesc: "基于政府公共数据分析安山地区车位不平衡现状。智能连接邻里闲置私人车位，共享获取安山特色地区多温货币（Daon）。",
+                chartCardTitle: "安山各区公立车位数量差距",
+                chartCardDesc: "真实的公共数据可视化：展示商业区和旧住宅区差距",
+                chartBadge: "元谷洞和老旧住宅区严重缺乏",
+                chartInsightLabel: "数据解析:",
+                chartInsightText: "相较于商业繁华的高栈洞（893个车位），以外来人口和工薪阶层居住为主的月陂洞（32个）、超芝洞（29个）公共车位严重匮乏，导致频繁引发违停处罚。",
+                formCardTitle: "共享我的车位（帮助邻居）",
+                lblName: "共享者姓名 (或店名)",
+                lblPhone: "联系电话",
+                lblAddress: "共享车位详细地址 (元谷洞附近)",
+                lblTime: "可以共享的时段",
+                lblType: "车位类型",
+                optDay: "日间共享 (09:00 ~ 18:00)",
+                optNight: "夜间共享 (19:00 ~ 翌日 08:00)",
+                optAll: "24小时全天候共享",
+                optVilla: "独立多层/别墅 私人停车位",
+                optChurch: "教会/宗教场所 附属停车场",
+                optStore: "沿街商铺 门前空闲场地",
+                btnSubmit: "登记车位获取多温积分",
+                aiCardTitle: "AI 智能停车预测机器人",
+                aiCardDesc: "学习了元谷洞每日违章停车处罚和公共车位占用历史数据后的智能预测系统。",
+                lblSelectDay: "计划出行日期",
+                lblSelectTime: "预计到达时间",
+                lblAiResult: "AI 预测结果",
+                rewardCardTitle: "我的邻里相生积分",
+                rewardCoin: "多温钱包实时联动",
+                lblBalance: "我的总资产",
+                ptDetail1: "每次向邻里共享一次车位获得",
+                ptDetail2: "在安山市认证多温商铺消费：1P = 1韩元",
+                footerTeam: "AI 协作编程实践 - 第7小组"
+            }
+        };
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            const textGroup = langData[lang];
+
+            // Map all static text nodes
+            document.getElementById('nav-title').innerText = textGroup.navTitle;
+            document.getElementById('hero-badge').innerText = textGroup.heroBadge;
+            document.getElementById('hero-title').innerHTML = textGroup.heroTitle;
+            document.getElementById('hero-desc').innerText = textGroup.heroDesc;
+            document.getElementById('chart-card-title').innerText = textGroup.chartCardTitle;
+            document.getElementById('chart-card-desc').innerText = textGroup.chartCardDesc;
+            document.getElementById('chart-badge').innerText = textGroup.chartBadge;
+            document.getElementById('chart-insight-label').innerText = textGroup.chartInsightLabel;
+            document.getElementById('chart-insight-text').innerText = textGroup.chartInsightText;
+            document.getElementById('form-card-title').innerText = textGroup.formCardTitle;
+            
+            // Forms labels
+            document.getElementById('lbl-name').innerText = textGroup.lblName;
+            document.getElementById('lbl-phone').innerText = textGroup.lblPhone;
+            document.getElementById('lbl-address').innerText = textGroup.lblAddress;
+            document.getElementById('lbl-time').innerText = textGroup.lblTime;
+            document.getElementById('lbl-type').innerText = textGroup.lblType;
+            
+            // Dropdown options
+            document.getElementById('opt-day').innerText = textGroup.optDay;
+            document.getElementById('opt-night').innerText = textGroup.optNight;
+            document.getElementById('opt-all').innerText = textGroup.optAll;
+            document.getElementById('opt-villa').innerText = textGroup.optVilla;
+            document.getElementById('opt-church').innerText = textGroup.optChurch;
+            document.getElementById('opt-store').innerText = textGroup.optStore;
+            document.getElementById('btn-submit').innerText = textGroup.btnSubmit;
+
+            // AI section
+            document.getElementById('ai-card-title').innerText = textGroup.aiCardTitle;
+            document.getElementById('ai-card-desc').innerText = textGroup.aiCardDesc;
+            document.getElementById('lbl-select-day').innerText = textGroup.lblSelectDay;
+            document.getElementById('lbl-select-time').innerText = textGroup.lblSelectTime;
+            document.getElementById('lbl-ai-result').innerText = textGroup.lblAiResult;
+
+            // Points section
+            document.getElementById('reward-card-title').innerText = textGroup.rewardCardTitle;
+            document.getElementById('reward-coin').innerText = textGroup.rewardCoin;
+            document.getElementById('lbl-balance').innerText = textGroup.lblBalance;
+            document.getElementById('pt-detail-1').innerText = textGroup.ptDetail1;
+            document.getElementById('pt-detail-2').innerText = textGroup.ptDetail2;
+
+            document.getElementById('footer-team').innerText = textGroup.footerTeam;
+
+            // Chart label translation and update
+            if (activeChart) {
+                activeChart.data.datasets[0].label = lang === 'ko' ? '공영주차장 확보 수량 (면)' : (lang === 'en' ? 'Public Parking Capacity (Slots)' : '公立停车场可用数量 (位)');
+                activeChart.update();
+            }
+
+            // Run simulation again to localize tip texts
+            runSimulation();
+        }
+    </script>
+</body>
+</html>
